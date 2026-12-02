@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/instance: bettermarks-{{ item }}-proxy
     app.kubernetes.io/name: bettermarks-proxy
-  annotations:
+    app.kubernetes.io/managed-by: ansible
 data:
   server-block.conf: |
     server{

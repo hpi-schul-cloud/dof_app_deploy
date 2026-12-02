@@ -6,6 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/instance: bettermarks-{{ item }}-proxy
     app.kubernetes.io/name: bettermarks-proxy
+    app.kubernetes.io/managed-by: ansible
 spec:
   ports:
   - name: http
