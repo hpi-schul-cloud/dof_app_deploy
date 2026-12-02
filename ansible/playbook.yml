@@ -46,6 +46,7 @@
     - tldraw-server
     - tldraw-valkey
     - common-cartridge
+    - board-import
     - ingress
     - post_deployment
     - moin-schule-sync
@@ -56,4 +57,4 @@
     - legacy-file-archive
     - notification-server
     - role: bettermarks-proxy
-      when: NAMESPACE == "bettermarksproxy"
+      when: (NAMESPACE == "bettermarksproxy") or (NAMESPACE == "main")
