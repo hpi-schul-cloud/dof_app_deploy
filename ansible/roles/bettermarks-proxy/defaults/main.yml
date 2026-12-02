@@ -1,5 +1,5 @@
 BETTERMARKS_PROXY_NAMESPACE: "{{ NAMESPACE }}"
-BETTERMARKSPROXY_DOMAIN : "betternarks.{{DOMAIN}}"
+BETTERMARKSPROXY_DOMAIN : "bettermarks.{{DOMAIN}}"
 BETTERMARKS_PROXY_CLUSTER_ISSUER: "{{ CLUSTER_ISSUER }}"
 
 proxy_identification_header: "x-schulcloud-proxy"
