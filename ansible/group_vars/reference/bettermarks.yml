@@ -8,11 +8,11 @@ bettermarks_subdomains:
   video: video-ci00
   desk: desk-ci00
 bettermarks_proxy_subdomains:
-  apm: apm
+  apm: apm-ci00
   school: school
   apps: apps
-  events: events
-  csp-report: csp-report
+  events: events-ci00
+  csp-report: csp-report-ci00
   helpdesk: helpdesk
   video: video
   desk: desk
