@@ -5,6 +5,7 @@
       template: namespace.yml.j2
     tags:
       - namespace
+    when: WITH_BETTERMAKRS_PROXY is defined and WITH_BETTERMAKRS_PROXY|bool
 
   - name: Bettermarks Proxy Configmap
     vars:
