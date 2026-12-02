@@ -5,7 +5,6 @@
       template: namespace.yml.j2
     tags:
       - namespace
-      - always
 
   - name: Bettermarks Proxy Configmap
     vars:
