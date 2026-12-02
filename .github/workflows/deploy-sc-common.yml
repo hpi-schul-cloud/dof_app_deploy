@@ -44,7 +44,7 @@ jobs:
       - name: Install Skaffold
         uses: hiberbee/github-action-skaffold@e3f5dd5659610cb792c6cf32daaa797ea6d89842 # 1.27.0
         with:
-          skaffold-version: '2.16.1'
+          skaffold-version: '2.25.0'
           working-directory: sc-common
 
       - name: Run Skaffold
