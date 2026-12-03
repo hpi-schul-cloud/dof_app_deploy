@@ -556,7 +556,7 @@ configuration_all:
     server: true
     client: false
   BOARD_COLLABORATION_URI:
-    value: "wss://{{ DOMAIN }}"
+    value: "{{ BOARD_COLLABORATION_URI }}"
     server: true
     client: false
   TRAINING_URL:
