@@ -625,7 +625,7 @@ configuration_all:
     server: true
     client: false
   FEATURE_ROOM_GROUPING_ENABLED:
-    value: "true"
+    value: "false"
     server: true
     client: false
   FEATURE_ROOM_SHARE:
