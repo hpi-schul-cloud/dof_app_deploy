@@ -23,6 +23,10 @@ default_ingress:
     path: /login
     serviceName: client-svc
     servicePort: "{{ CLIENT_PORT }}"
+  account:
+    path: /account
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
   error:
     path: /error
     serviceName: nuxtclient-svc
@@ -81,6 +85,10 @@ default_ingress:
     servicePort: "{{ NUXTCLIENT_PORT }}"
   administration_groups_classes:
     path: /administration/groups/classes
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
+  administration_classes:
+    path: /administration/classes
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
   boards:
@@ -149,6 +157,9 @@ default_ingress:
     path: /api
     serviceName: default-backend-404-svc
     servicePort: 8080
+  # Do not add new /api/v1 routes to api-svc. This exposes legacy server code
+  # publicly and increases security risk; rewrite new or extended APIs in NestJS
+  # and expose them through the appropriate API version (for example, v3).
   api_v1_roster:
     path: /api/v1/roster
   api_v1_consentVersions:
