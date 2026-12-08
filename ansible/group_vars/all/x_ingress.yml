@@ -190,12 +190,10 @@ default_ingress:
     servicePort: "{{ PORT_SERVER }}"
   api_v1_users_mail_registrationLink:
     path: /api/v1/users/mail/registrationLink
-    pathType: Exact
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
   api_v1_users_qrRegistrationLink:
     path: /api/v1/users/qrRegistrationLink
-    pathType: Exact
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
     # still used in user deletion!
