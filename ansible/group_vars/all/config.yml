@@ -388,10 +388,6 @@ configuration_all:
     value: "false"
     server: true
     client: false
-  FEATURE_QUICK_NAVIGATION_ENABLED:
-    value: "true"
-    server: true
-    client: false
   JWT_SHOW_TIMEOUT_WARNING_SECONDS:
     value: "3600"
     server: true
