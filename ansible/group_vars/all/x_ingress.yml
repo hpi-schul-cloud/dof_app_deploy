@@ -181,10 +181,12 @@ default_ingress:
     # still used by the nuxt-client user administration
   api_v1_users_admin_students:
     path: /api/v1/users/admin/students
+    # Prefix on purpose: bulk consent uses PATCH /api/v1/users/admin/students/:id
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
   api_v1_users_admin_teachers:
     path: /api/v1/users/admin/teachers
+    # Exact: nuxt-client only creates teachers here; Prefix would also expose /admin/teachers/:id
     pathType: Exact
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
