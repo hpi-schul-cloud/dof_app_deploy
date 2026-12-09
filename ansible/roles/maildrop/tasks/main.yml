@@ -2,7 +2,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'deployment.yml.j2') }}"
+      template: deployment.yml.j2
     tags:
       - deployment
 
@@ -10,7 +10,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword.yml.j2') }}"
+      template: onepassword.yml.j2
     tags:
       - 1password
 
@@ -18,6 +18,6 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
+      template: default-allow-networkpolicy.yml.j2
     tags:
       - networkPolicy

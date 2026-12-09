@@ -2,7 +2,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: '{{ NAMESPACE }}'
-    resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword.yml.j2') }}"
+    template: onepassword.yml.j2
   when: ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
   tags:
     - 1password
@@ -11,7 +11,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'es-valkey-config.yml.j2') }}"
+    template: es-valkey-config.yml.j2
   when: EXTERNAL_SECRETS_OPERATOR
   tags:
     - 1password
@@ -20,7 +20,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'es-valkey-sentinel-config.yml.j2') }}"
+    template: es-valkey-sentinel-config.yml.j2
   when: EXTERNAL_SECRETS_OPERATOR
   tags:
     - 1password
@@ -29,7 +29,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'es-valkey-exporter.yml.j2') }}"
+    template: es-valkey-exporter.yml.j2
   when: EXTERNAL_SECRETS_OPERATOR
   tags:
     - 1password
@@ -53,6 +53,6 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
+    template: default-allow-networkpolicy.yml.j2
   tags:
     - networkPolicy

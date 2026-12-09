@@ -2,7 +2,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config 
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword.j2') }}"
+    template: onepassword.j2
   when: WITH_BRANCH_TSP_REDIRECT_MANAGEMENT and ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
   tags:
     - 1password
@@ -11,7 +11,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'configmap.j2') }}"
+    template: configmap.j2
     apply: yes
   when: WITH_BRANCH_TSP_REDIRECT_MANAGEMENT
   tags:
@@ -21,7 +21,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'generic-job.j2') }}"
+    template: generic-job.j2
     apply: yes
   vars:
     manage_keycloak_redirect_arg: add
@@ -34,7 +34,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'generic-job.j2') }}"
+    template: generic-job.j2
     apply: yes
   vars:
     manage_keycloak_redirect_arg: remove

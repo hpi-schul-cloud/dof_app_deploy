@@ -26,7 +26,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'namespace.yml.j2') }}"
+      template: namespace.yml.j2
     tags:
       - namespace
       - always
@@ -35,7 +35,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'deny-all-networkpolicy.yml.j2') }}"
+      template: deny-all-networkpolicy.yml.j2
     tags:
       - networkPolicy
 

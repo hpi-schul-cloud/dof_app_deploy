@@ -2,7 +2,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'namespace.yml.j2') }}"
+      template: namespace.yml.j2
     tags:
       - namespace
     when: WITH_BETTERMAKRS_PROXY is defined and WITH_BETTERMAKRS_PROXY|bool and BETTERMARKS_PROXY_NAMESPACE != NAMESPACE
@@ -20,7 +20,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', item +'.conf.j2') }}"
+      template: "{{ item +'.conf.j2'}}"
       state: "{{ 'present' if WITH_BETTERMAKRS_PROXY|bool else 'absent'}}"
     loop: "{{ bettermarks_proxy_enabled_instances }}"
     tags:
@@ -31,7 +31,7 @@
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
       name: "{{ 'bettermarks-'+ item +'-proxy-nginx'}}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'deployment.yml.j2') }}"
+      template: deployment.yml.j2
       state: "{{ 'present' if WITH_BETTERMAKRS_PROXY|bool else 'absent'}}"
     loop: "{{ bettermarks_proxy_enabled_instances }}"
     tags:
@@ -42,7 +42,7 @@
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
       name: "{{ 'bettermarks-'+ item +'-proxy-nginx'}}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'service.yml.j2') }}"
+      template: service.yml.j2
       state: "{{ 'present' if WITH_BETTERMAKRS_PROXY|bool else 'absent'}}"
     loop: "{{ bettermarks_proxy_enabled_instances }}"
     tags:
@@ -62,7 +62,7 @@
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
       name: "{{ 'bettermarks-'+ item +'-proxy-nginx'}}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'ingress.yml.j2') }}"
+      template: ingress.yml.j2
       apply: yes
       state: "{{ 'present' if WITH_BETTERMAKRS_PROXY|bool else 'absent'}}"
     loop: "{{ bettermarks_proxy_enabled_instances }}"
@@ -73,7 +73,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
+      template: default-allow-networkpolicy.yml.j2
       state: "{{ 'present' if WITH_BETTERMAKRS_PROXY|bool else 'absent'}}"
     tags:
       - networkPolicy

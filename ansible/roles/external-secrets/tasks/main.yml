@@ -15,7 +15,7 @@
       token: "{{ secretstore_token.resources[0].data.token }}"
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
-      resource_definition: "{{ lookup('ansible.builtin.template', 'secret-token.yml.j2') }}"
+      template: secret-token.yml.j2
     when: EXTERNAL_SECRETS_OPERATOR
     tags:
       - 1password
@@ -34,7 +34,7 @@
   - name: Create Secret Store
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
-      resource_definition: "{{ lookup('ansible.builtin.template', 'secretstore.yml.j2') }}"
+      template: secretstore.yml.j2
     when: EXTERNAL_SECRETS_OPERATOR
     tags:
       - 1password

@@ -2,7 +2,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-backend-404-configmapfile.yml.j2') }}"
+      template: default-backend-404-configmapfile.yml.j2
     tags:
       - configmap
 
@@ -10,7 +10,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-backend-404-deployment.yml.j2') }}"
+      template: default-backend-404-deployment.yml.j2
     tags:
       - deployment
 
@@ -18,7 +18,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-backend-404-svc.yml.j2') }}"
+      template: default-backend-404-svc.yml.j2
     tags:
       - service
 
@@ -26,7 +26,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'ingress.yml.j2') }}"
+      template: ingress.yml.j2
       apply: yes
     tags:
       - ingress
@@ -35,7 +35,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
+      template: default-allow-networkpolicy.yml.j2
     tags:
       - networkPolicy
 
@@ -43,7 +43,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'certmanager-acme-networkpolicy.yml.j2') }}"
+      template: certmanager-acme-networkpolicy.yml.j2
     when: CLUSTER_ISSUER is defined
     tags:
       - networkPolicy

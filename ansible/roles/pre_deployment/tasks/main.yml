@@ -2,7 +2,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'job.yml.j2') }}"
+    template: job.yml.j2
     state: absent
     delete_options:
       propagationPolicy: Foreground
@@ -13,7 +13,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'job.yml.j2') }}"
+    template: job.yml.j2
     state: present
   tags:
     - marker-pre

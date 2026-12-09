@@ -12,7 +12,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      resource_definition: "{{ lookup('ansible.builtin.template', 'namespace.yml.j2') }}"
+      template: namespace.yml.j2
       state: absent
     when: BRANCH_EXIST is undefined
     

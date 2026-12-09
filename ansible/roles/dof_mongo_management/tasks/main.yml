@@ -2,7 +2,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config 
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword-mongo-readwrite.yml.j2') }}"
+    template: onepassword-mongo-readwrite.yml.j2
   when: WITH_BRANCH_MONGO_DB_MANAGEMENT and ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
   tags:
     - 1password

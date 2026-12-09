@@ -2,7 +2,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config 
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword-pg-cluster.yml.j2') }}"
+    template: onepassword-pg-cluster.yml.j2
   when: WITH_BRANCH_POSTGRES_DB_MANAGEMENT and ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
   tags:
     - 1password
@@ -11,7 +11,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'configmap-database-deletion.yml.j2') }}"
+    template: configmap-database-deletion.yml.j2
     apply: yes
   when: WITH_BRANCH_POSTGRES_DB_MANAGEMENT
   tags:
@@ -32,7 +32,7 @@
   kubernetes.core.k8s:
     kubeconfig: ~/.kube/config
     namespace: "{{ NAMESPACE }}"
-    resource_definition: "{{ lookup('ansible.builtin.template', 'job-database-deletion.yml.j2') }}"
+    template: job-database-deletion.yml.j2
     apply: yes
   when: 
   - WITH_BRANCH_POSTGRES_DB_MANAGEMENT
