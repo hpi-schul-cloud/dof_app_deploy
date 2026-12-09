@@ -13,7 +13,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: secret-database.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'secret-database.yml.j2') }}"
     when: WITH_BRANCH_POSTGRES_DB_MANAGEMENT and db_secret_present.resources|length == 0
     tags:
       - secret
@@ -22,7 +22,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: configmap-database-init.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'configmap-database-init.yml.j2') }}"
       apply: yes
     when: WITH_BRANCH_POSTGRES_DB_MANAGEMENT
     tags:
@@ -32,7 +32,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: job-database-init.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'job-database-init.yml.j2') }}"
     when: WITH_BRANCH_POSTGRES_DB_MANAGEMENT
     tags:
       - job
@@ -41,7 +41,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: svc.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'svc.yml.j2') }}"
     tags:
       - service
 
@@ -49,7 +49,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: ingress.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'ingress.yml.j2') }}"
     tags:
       - ingress
 
@@ -57,7 +57,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: configmap.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'configmap.yml.j2') }}"
       apply: yes
     tags:
       - configmap
@@ -66,7 +66,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: nginx-admin-configmap.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'nginx-admin-configmap.yml.j2') }}"
       apply: yes
     tags:
       - configmap
@@ -75,7 +75,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: onepassword.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword.yml.j2') }}"
     when: ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
     tags:
       - 1password
@@ -84,7 +84,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: job.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'job.yml.j2') }}"
       state: absent
     tags:
       - job
@@ -93,7 +93,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: configmap_file_init_db.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'configmap_file_init_db.yml.j2') }}"
       apply: yes
     tags:
       - configmap
@@ -102,7 +102,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: job.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'job.yml.j2') }}"
     tags:
       - job
 
@@ -110,7 +110,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: deployment.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'deployment.yml.j2') }}"
     tags:
       - deployment
 
@@ -118,7 +118,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: pod-monitor.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'pod-monitor.yml.j2') }}"
     tags:
       - prometheus
 
@@ -126,6 +126,6 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: default-allow-networkpolicy.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
     tags:
       - networkPolicy

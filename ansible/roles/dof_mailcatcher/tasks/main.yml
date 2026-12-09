@@ -2,7 +2,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: svc.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'svc.yml.j2') }}"
     tags:
       - service
       
@@ -10,7 +10,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: deployment.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'deployment.yml.j2') }}"
     tags:
       - deployment
 
@@ -18,6 +18,6 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: default-allow-networkpolicy.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
     tags:
       - networkPolicy

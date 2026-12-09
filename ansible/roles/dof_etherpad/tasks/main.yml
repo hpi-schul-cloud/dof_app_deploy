@@ -2,7 +2,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: svc.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'svc.yml.j2') }}"
     tags:
       - service
       
@@ -10,7 +10,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: configmap.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'configmap.yml.j2') }}"
       apply: yes
     tags:
       - configmap
@@ -19,7 +19,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: external-secret.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'external-secret.yml.j2') }}"
       state: "{{ 'present' if WITH_BRANCH_MONGO_DB_MANAGEMENT else 'absent'}}"
     when: EXTERNAL_SECRETS_OPERATOR
     tags:
@@ -29,7 +29,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: onepassword.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'onepassword.yml.j2') }}"
     when: ONEPASSWORD_OPERATOR is defined and ONEPASSWORD_OPERATOR|bool
     tags:
       - 1password
@@ -38,7 +38,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config 
       namespace: "{{ NAMESPACE }}"
-      template: deployment.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'deployment.yml.j2') }}"
     tags:
       - deployment
 
@@ -46,7 +46,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: svc-monitor.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'svc-monitor.yml.j2') }}"
     tags:
       - prometheus
 
@@ -54,7 +54,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: nginx-svc.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'nginx-svc.yml.j2') }}"
     tags:
       - service
 
@@ -62,7 +62,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: nginx-configmap-files.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'nginx-configmap-files.yml.j2') }}"
       apply: yes
     tags:
       - configmap
@@ -71,7 +71,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: nginx-deployment.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'nginx-deployment.yml.j2') }}"
     tags:
       - deployment
 
@@ -79,6 +79,6 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: default-allow-networkpolicy.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
     tags:
       - networkPolicy

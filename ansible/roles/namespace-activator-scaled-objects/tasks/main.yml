@@ -4,7 +4,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: scaled-object.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'scaled-object.yml.j2') }}"
       apply: true
       state: "{{ 'present' if item.with | default(true) else 'absent'}}"
     loop: "{{ deployments_for_scaled_objects }}"
@@ -17,7 +17,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: client-nginx-redirect-configmap.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'client-nginx-redirect-configmap.yml.j2') }}"
     tags:
       - keda
 
@@ -25,7 +25,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: namespace-activator-redirection-deployment.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'namespace-activator-redirection-deployment.yml.j2') }}"
     tags:
       - keda
 
@@ -33,7 +33,7 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: namespace-activator-redirection-scaledobject.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'namespace-activator-redirection-scaledobject.yml.j2') }}"
     tags:
       - keda
 
@@ -41,6 +41,6 @@
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: default-allow-networkpolicy.yml.j2
+      resource_definition: "{{ lookup('ansible.builtin.template', 'default-allow-networkpolicy.yml.j2') }}"
     tags:
       - networkPolicy
