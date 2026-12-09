@@ -112,8 +112,17 @@ jobs:
       - name: Set proxy environment variable if included in the kubeconfig
         working-directory: ${{github.workspace }}/ansible/roles/sys/files
         run: |
-          yq ".clusters[0].cluster.proxy-url" config | sed -nr 's+(.*//).*@(.*)+K8S_AUTH_PROXY=\1\2+p' >> $GITHUB_ENV
-          yq ".clusters[0].cluster.proxy-url" config | sed -nr 's+.*//(.*)@.*+K8S_AUTH_PROXY_HEADERS_PROXY_BASIC_AUTH=\1+p' >> $GITHUB_ENV
+          proxy_url=$(yq ".clusters[0].cluster.proxy-url" config)
+          proxy_basic_auth=$(echo "$proxy_url" | sed -nr 's+.*//(.*)@.*+\1+p')
+          if [ -n "$proxy_basic_auth" ]; then
+            echo "::add-mask::$proxy_basic_auth"
+            proxy_password=${proxy_basic_auth#*:}
+            if [ -n "$proxy_password" ]; then
+              echo "::add-mask::$proxy_password"
+            fi
+            echo "K8S_AUTH_PROXY_HEADERS_PROXY_BASIC_AUTH=$proxy_basic_auth" >> $GITHUB_ENV
+          fi
+          echo "$proxy_url" | sed -nr 's+(.*//).*@(.*)+K8S_AUTH_PROXY=\1\2+p' >> $GITHUB_ENV
       - run: ansible-playbook ./playbook.yml --connection local --inventory hosts --limit "${{ inputs.host_name }}" -e 'ansible_python_interpreter=/usr/bin/python3' --${{ matrix.action.op }} ${{ matrix.action.tags }}
         working-directory: ${{github.workspace }}/ansible
       - working-directory: ${{github.workspace }}/ansible/roles/sys/files
