@@ -178,9 +178,22 @@ default_ingress:
     path: /api/v1/courses
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
-    # still used in user creation!
-  api_v1_users:
-    path: /api/v1/users
+    # still used by the nuxt-client user administration
+  api_v1_users_admin_students:
+    path: /api/v1/users/admin/students
+    # Prefix on purpose: bulk consent uses PATCH /api/v1/users/admin/students/:id
+    serviceName: api-svc
+    servicePort: "{{ PORT_SERVER }}"
+  api_v1_users_admin_teachers:
+    path: /api/v1/users/admin/teachers
+    serviceName: api-svc
+    servicePort: "{{ PORT_SERVER }}"
+  api_v1_users_mail_registrationLink:
+    path: /api/v1/users/mail/registrationLink
+    serviceName: api-svc
+    servicePort: "{{ PORT_SERVER }}"
+  api_v1_users_qrRegistrationLink:
+    path: /api/v1/users/qrRegistrationLink
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
     # still used in user deletion!

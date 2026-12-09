@@ -11,7 +11,10 @@ ALLOWED_API_V1_SERVER_ROUTES = {
     '/api/v1/courses',
     '/api/v1/ldap-config',
     '/api/v1/roster',
-    '/api/v1/users',
+    '/api/v1/users/admin/students',
+    '/api/v1/users/admin/teachers',
+    '/api/v1/users/mail/registrationLink',
+    '/api/v1/users/qrRegistrationLink',
 }
 
 
