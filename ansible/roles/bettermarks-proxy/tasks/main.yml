@@ -1,6 +1,6 @@
   - name: Bettermarks Namespace
     kubernetes.core.k8s:
-      kubeconfig: ~/.kube/config 
+      kubeconfig: ~/.kube/config
       namespace: "{{ BETTERMARKS_PROXY_NAMESPACE }}"
       template: namespace.yml.j2
     tags:
@@ -36,7 +36,7 @@
     loop: "{{ bettermarks_proxy_enabled_instances }}"
     tags:
       - deployment
-    
+
   - name: Bettermarks Proxy Service
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
