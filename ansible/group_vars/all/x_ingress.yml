@@ -188,8 +188,14 @@ default_ingress:
     path: /api/v1/users/admin/teachers
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
-  api_v1_users_mail_registrationLink:
-    path: /api/v1/users/mail/registrationLink
+  api_v3_users_admin_school_users:
+    path: /api/v3/users/admin/school-users
+    pathType: Exact
+    serviceName: api-svc
+    servicePort: "{{ PORT_SERVER }}"
+  api_v3_users_admin_registration_emails:
+    path: /api/v3/users/admin/registration-emails
+    pathType: Exact
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
   api_v1_users_qrRegistrationLink:

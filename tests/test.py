@@ -13,7 +13,6 @@ ALLOWED_API_V1_SERVER_ROUTES = {
     '/api/v1/roster',
     '/api/v1/users/admin/students',
     '/api/v1/users/admin/teachers',
-    '/api/v1/users/mail/registrationLink',
     '/api/v1/users/qrRegistrationLink',
 }
 
@@ -47,6 +46,20 @@ class TestEverything(unittest.TestCase):
                     useless_declarations.append(entry)
 
             self.assertEqual([], useless_declarations, 'populating a variable that is never set anywhere')
+
+    def test_school_user_administration_uses_exact_v3_routes(self):
+        ingress_file = os.path.join(PROJECT_DIR, 'ansible', 'group_vars', 'all', 'x_ingress.yml')
+        with open(ingress_file, 'r') as file:
+            config = yaml.safe_load(file)
+
+        routes = config['default_ingress']
+        for route_name, path in (
+            ('api_v3_users_admin_school_users', '/api/v3/users/admin/school-users'),
+            ('api_v3_users_admin_registration_emails', '/api/v3/users/admin/registration-emails'),
+        ):
+            self.assertEqual(routes[route_name]['path'], path)
+            self.assertEqual(routes[route_name]['pathType'], 'Exact')
+            self.assertEqual(routes[route_name]['serviceName'], 'api-svc')
 
     def test_no_new_api_v1_routes_to_legacy_server(self):
         ingress_config_files = []
