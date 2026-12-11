@@ -187,8 +187,121 @@ jobs:
         env:
           NS_ACTIVATOR_FUNCTION: ${{ needs.gather-namespace-activation-facts.outputs.activator-function }}
           NAMESPACE_NAME: ${{ needs.create_branch_identifier.outputs.id_branch }}
+          CLUSTER_NAME: ${{ matrix.tenants.name }}
+          CLUSTER_DOMAIN: ${{ matrix.tenants.domain }}
         run: |
-          curl -v -XPOST -H 'Content-Type: application/json' "https://activate.${{ matrix.tenants.domain }}/namespace/$NS_ACTIVATOR_FUNCTION" -d "{\"name\" : \"$NAMESPACE_NAME\", \"maxWaitTimeInSeconds\" : 900}"
+          activator_url="https://activate.$CLUSTER_DOMAIN/namespace"
+          readiness_url="https://$NAMESPACE_NAME.$CLUSTER_DOMAIN/version"
+          context="cluster=$CLUSTER_NAME namespace=$NAMESPACE_NAME"
+          payload=$(jq -nc --arg name "$NAMESPACE_NAME" '{name: $name}')
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+
+          legacy_call() {
+            local legacy_payload
+            legacy_payload=$(jq '.maxWaitTimeInSeconds = 900' <<< "$payload")
+            curl --fail --no-progress-meter --show-error \
+              --header 'Content-Type: application/json' --data "$legacy_payload" \
+              "$activator_url/$NS_ACTIVATOR_FUNCTION" || {
+                echo "::error::$context legacy activation request failed"
+                return 1
+              }
+          }
+
+          if [[ "$NS_ACTIVATOR_FUNCTION" != createIfNotExistsAndWait ]]; then
+            legacy_call
+            exit
+          fi
+
+          request() {
+            http_status=""
+            curl_status=0
+            http_status=$(curl --silent --show-error --connect-timeout 5 --max-time 10 \
+              --output "$response_file" --write-out '%{http_code}' "$@") || curl_status=$?
+          }
+
+          activation_state() {
+            jq -er --arg name "$NAMESPACE_NAME" \
+              'select(.name == $name and (.active == 0 or .active == 1)) | .active' "$response_file"
+          }
+
+          for attempt in 1 2; do
+            request --header 'Content-Type: application/json' --data "$payload" \
+              "$activator_url/createIfNotExists"
+            activation_error="HTTP $http_status, curl exit $curl_status"
+
+            if [[ "$curl_status" == 0 ]]; then
+              case "$http_status" in
+                200|201)
+                  state=$(activation_state) || state=""
+                  if [[ "$state" == 1 ]]; then
+                    break
+                  fi
+                  if [[ "$http_status" == 200 && "$state" == 0 ]]; then
+                    echo "$context existing activation record has expired"
+                    exit 0
+                  fi
+                  ;;
+                404)
+                  if [[ "$attempt" == 1 ]]; then
+                    echo "$context Activator uses the legacy endpoint"
+                    legacy_call
+                    exit
+                  fi
+                  ;;
+                408|429|5??) ;;
+                *)
+                  echo "::error::$context activation request failed ($activation_error)"
+                  exit 1
+                  ;;
+              esac
+            fi
+
+            # A failed response can follow a successful write. Retry only after a confirmed 404.
+            for check in 1 2 3; do
+              request "$activator_url/$NAMESPACE_NAME/active"
+              if [[ "$curl_status" == 0 && "$http_status" == 200 ]]; then
+                state=$(activation_state) || state=""
+                case "$state" in
+                  1)
+                    echo "$context confirmed activation after an ambiguous response ($activation_error)"
+                    break 2
+                    ;;
+                  0)
+                    echo "$context existing activation record has expired"
+                    exit 0
+                    ;;
+                esac
+              fi
+              if [[ "$curl_status" == 0 && "$http_status" == 404 ]]; then
+                break
+              fi
+              if [[ "$check" != 3 ]]; then
+                sleep 2
+              fi
+            done
+
+            if [[ "$attempt" == 2 || "$curl_status" != 0 || "$http_status" != 404 ]]; then
+              echo "::error::$context activation could not be confirmed ($activation_error, active-state HTTP $http_status, curl exit $curl_status)"
+              exit 1
+            fi
+            echo "$context activation record was absent after the failed request ($activation_error); retrying once"
+            sleep 2
+          done
+
+          echo "$context activation confirmed; waiting for application readiness"
+          deadline=$((SECONDS + 900))
+          while (( SECONDS < deadline )); do
+            request "$readiness_url"
+            if [[ "$curl_status" == 0 && "$http_status" == 200 ]] &&
+                jq -e '."services-unavailable" == false' "$response_file" >/dev/null; then
+              echo "$context application is ready"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$context application readiness timed out (last HTTP $http_status, curl exit $curl_status)"
+          exit 1
 
   deploy_nbc_dev:
     needs:
