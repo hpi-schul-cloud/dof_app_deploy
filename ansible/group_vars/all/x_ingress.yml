@@ -31,6 +31,10 @@ default_ingress:
     path: /error
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
+  help:
+    path: /help
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
   imprint:
     path: /imprint
     serviceName: nuxtclient-svc
