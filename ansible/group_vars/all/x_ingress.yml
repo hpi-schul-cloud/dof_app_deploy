@@ -145,6 +145,14 @@ default_ingress:
     path: /licenses
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
+  privacypolicy:
+    path: /privacypolicy
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
+  termsofuse:
+    path: /termsofuse
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
   registration-external-members:
     path: /registration-external-members
     serviceName: nuxtclient-svc
