@@ -111,10 +111,6 @@ default_ingress:
     path: /help
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
-  help_contact:
-    path: /help/contact
-    serviceName: client-svc
-    servicePort: "{{ CLIENT_PORT }}"
   help_confluence:
     path: /help/confluence
     serviceName: client-svc
