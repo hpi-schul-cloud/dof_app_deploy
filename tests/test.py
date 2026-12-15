@@ -13,7 +13,6 @@ ALLOWED_API_V1_SERVER_ROUTES = {
     '/api/v1/roster',
     '/api/v1/users/admin/students',
     '/api/v1/users/admin/teachers',
-    '/api/v1/users/mail/registrationLink',
     '/api/v1/users/qrRegistrationLink',
 }
 
