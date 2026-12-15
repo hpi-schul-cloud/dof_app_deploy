@@ -40,7 +40,7 @@ spec:
         name: linux
       containers:
       - name: clamav
-        image: {{ CLAMAV_IMAGE_NAME }}:{{ CLAMAV_IMAGE_TAG }}
+        image: {{ CLAMAV_IMAGE_NAME }}:{{ CLAMAV_IMAGE_TAG }}@{{ CLAMAV_IMAGE_TAG_HASH }}
         ports:
         - containerPort: 3310
         envFrom:

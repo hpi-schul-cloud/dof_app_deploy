@@ -26,12 +26,40 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      - name: Set up Kubeconfig
+      # Per-cluster GitHub Environments with a shared secret name could replace these guarded steps with one setup step.
+      - name: Set up DBC kubeconfig
+        if: matrix.cluster == 'DBC'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_DBC }}
         run: |
           mkdir -p ~/.kube
-          echo "${{ secrets[format('DEV_KUBE_CONFIG_{0}', matrix.cluster)] }}" > ~/.kube/config
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Set up NBC kubeconfig
+        if: matrix.cluster == 'NBC'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_NBC }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Set up BRB kubeconfig
+        if: matrix.cluster == 'BRB'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_BRB }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Set up THR kubeconfig
+        if: matrix.cluster == 'THR'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_THR }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s' "$KUBECONFIG_CONTENT" > ~/.kube/config
           chmod 600 ~/.kube/config
 
       - name: Determine Skaffold profile

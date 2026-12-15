@@ -49,7 +49,7 @@ jobs:
       - run: |
           echo "git_ref_name=${{ inputs.branch }}" >> $GITHUB_ENV
           echo git_ref_name ${{ inputs.branch }}
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: hpi-schul-cloud/${{ matrix.repo }}
           token: ${{ secrets.token }}
@@ -102,16 +102,38 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        kubeconfig: [DEV_KUBE_CONFIG_BRB, DEV_KUBE_CONFIG_NBC, DEV_KUBE_CONFIG_THR]
+        cluster: [BRB, NBC, THR]
       fail-fast: false
     if: needs.examine_branch_existence.outputs.are_all_branches_deleted  == 'true'
     needs:
       - examine_branch_existence
       - create_branch_identifier
     steps:
-      - run: |
-          mkdir files
-          echo "${{ secrets[matrix.kubeconfig] }}" > files/config
+      # Per-cluster GitHub Environments with a shared secret name could replace these guarded steps with one setup step.
+      - name: Set up BRB kubeconfig
+        if: matrix.cluster == 'BRB'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_BRB }}
+        run: |
+          mkdir -p files
+          printf '%s' "$KUBECONFIG_CONTENT" > files/config
+          chmod 600 files/config
+      - name: Set up NBC kubeconfig
+        if: matrix.cluster == 'NBC'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_NBC }}
+        run: |
+          mkdir -p files
+          printf '%s' "$KUBECONFIG_CONTENT" > files/config
+          chmod 600 files/config
+      - name: Set up THR kubeconfig
+        if: matrix.cluster == 'THR'
+        env:
+          KUBECONFIG_CONTENT: ${{ secrets.DEV_KUBE_CONFIG_THR }}
+        run: |
+          mkdir -p files
+          printf '%s' "$KUBECONFIG_CONTENT" > files/config
+          chmod 600 files/config
       - name: delete custom resources, databases and namespaces
         run: |
           branch_identifier='${{ needs.create_branch_identifier.outputs.id_branch }}'
