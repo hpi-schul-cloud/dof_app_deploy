@@ -151,7 +151,7 @@ jobs:
               pr_labels=$(echo "$pr_data" | jq -c '.labels')
               echo "pr_labels: $pr_labels"
           
-              has_activation_label=$(echo "$pr_labels" | jq '[.[] | select(.name == "auto-extend-activation-time")] | length > 0')
+              has_activation_label=$(jq 'any(.[]; .name == "auto-extend-activation-time")' <<< "$pr_labels")
             else
               echo "PR is not open"
             fi
@@ -161,7 +161,7 @@ jobs:
 
           if [ "$has_activation_label" == "true" ]; then
               echo "has pr, has label, extend activation time"
-              echo "function=extendAndWait" >> "$GITHUB_OUTPUT"
+              echo "function=extend" >> "$GITHUB_OUTPUT"
           else
               echo "may have an pr, but if, there is no label, will create initial ns entry if there isn't one already"
               echo "function=createIfNotExists" >> "$GITHUB_OUTPUT"
@@ -199,22 +199,18 @@ jobs:
             exit 1
           }
 
-          if [[ "$ACTIVATION_FUNCTION" == extendAndWait ]]; then
-            payload=$(jq '.maxWaitTimeInSeconds = 900' <<< "$payload")
-            curl --fail --no-progress-meter --connect-timeout 5 --max-time 900 \
-              --header 'Content-Type: application/json' --data "$payload" \
-              "$activator/extendAndWait" || fail "activation extension failed (curl exit $?)"
-            exit 0
-          fi
-
-          # The create operation is idempotent, including when a successful reply is lost.
-          create_activation() {
+          request_activation() {
             curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
               --header 'Content-Type: application/json' --data "$payload" \
-              "$activator/createIfNotExists"
+              "$activator/$ACTIVATION_FUNCTION"
           }
-          activation=$(create_activation) || activation=$(create_activation) ||
-            fail "activation request failed (curl exit $?)"
+          activation=$(request_activation) || {
+            curl_exit=$?
+            # Only creation can be retried without resetting the expiry.
+            [[ "$ACTIVATION_FUNCTION" == createIfNotExists ]] ||
+              fail "activation request failed (curl exit $curl_exit)"
+            activation=$(request_activation) || fail "activation request failed (curl exit $?)"
+          }
 
           active=$(jq -er --arg name "$NAMESPACE" \
             'select(.name == $name) | .active | select(. == 0 or . == 1)' <<< "$activation") ||
