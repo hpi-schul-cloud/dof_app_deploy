@@ -217,7 +217,7 @@ jobs:
           (
             trap 'kill "$timer" 2>/dev/null || true; exit 0' TERM
             while true; do
-              sleep 30 &
+              sleep 2 &
               timer=$!
               wait "$timer"
               elapsed=$((SECONDS - started))
