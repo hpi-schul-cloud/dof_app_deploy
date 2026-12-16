@@ -211,13 +211,31 @@ jobs:
             exit 0
           fi
 
-          echo "$context activation confirmed; waiting for readiness"
-          status=$(timeout 900s curl --fail --silent --connect-timeout 5 --max-time 10 \
+          readiness_budget=900
+          started=$SECONDS
+          echo "$context activation confirmed; waiting for readiness (0s elapsed, ${readiness_budget}s remaining)"
+          (
+            trap 'kill "$timer" 2>/dev/null || true; exit 0' TERM
+            while true; do
+              sleep 30 &
+              timer=$!
+              wait "$timer"
+              elapsed=$((SECONDS - started))
+              remaining=$((readiness_budget - elapsed))
+              (( remaining > 0 )) || break
+              echo "$context waiting for readiness (${elapsed}s elapsed, ${remaining}s remaining)"
+            done
+          ) &
+          progress_pid=$!
+          trap 'kill "$progress_pid" 2>/dev/null || true; wait "$progress_pid" 2>/dev/null || true' EXIT
+
+          status=$(timeout "${readiness_budget}s" curl --fail --silent --connect-timeout 5 --max-time 10 \
             --retry 180 --retry-delay 5 --retry-all-errors \
             --output /dev/null --write-out '%{http_code}' "$activator/$NAMESPACE/readiness") ||
-            fail "readiness check failed (exit $?, HTTP ${status:-unavailable})"
-          [[ "$status" == 200 ]] || fail "readiness check returned HTTP $status"
-          echo "$context application is ready"
+            fail "readiness check failed after $((SECONDS - started))s (exit $?, HTTP ${status:-unavailable})"
+          elapsed=$((SECONDS - started))
+          [[ "$status" == 200 ]] || fail "readiness check returned HTTP $status after ${elapsed}s"
+          echo "$context application is ready after ${elapsed}s"
 
   deploy_nbc_dev:
     needs:
