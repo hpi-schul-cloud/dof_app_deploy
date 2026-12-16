@@ -199,18 +199,9 @@ jobs:
             exit 1
           }
 
-          request_activation() {
-            curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
-              --header 'Content-Type: application/json' --data "$payload" \
-              "$activator/$ACTIVATION_FUNCTION"
-          }
-          activation=$(request_activation) || {
-            curl_exit=$?
-            # Only creation can be retried without resetting the expiry.
-            [[ "$ACTIVATION_FUNCTION" == createIfNotExists ]] ||
-              fail "activation request failed (curl exit $curl_exit)"
-            activation=$(request_activation) || fail "activation request failed (curl exit $?)"
-          }
+          activation=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
+            --header 'Content-Type: application/json' --data "$payload" \
+            "$activator/$ACTIVATION_FUNCTION") || fail "activation request failed (curl exit $?)"
 
           active=$(jq -er --arg name "$NAMESPACE" \
             'select(.name == $name) | .active | select(. == 0 or . == 1)' <<< "$activation") ||
