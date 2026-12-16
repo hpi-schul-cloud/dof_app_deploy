@@ -193,8 +193,6 @@ jobs:
           activator="https://activate.$DOMAIN/namespace"
           context="cluster=$CLUSTER namespace=$NAMESPACE"
           payload=$(jq -nc --arg name "$NAMESPACE" '{name: $name}')
-          response_file=$(mktemp)
-          trap 'rm -f "$response_file"' EXIT
 
           fail() {
             echo "::error::$context $1"
@@ -210,44 +208,29 @@ jobs:
           fi
 
           # The create operation is idempotent, including when a successful reply is lost.
-          status=$(curl --silent --show-error --connect-timeout 5 --max-time 10 \
-            --retry 1 --retry-delay 1 --retry-all-errors \
-            --output "$response_file" --write-out '%{http_code}' \
-            --header 'Content-Type: application/json' --data "$payload" \
-            "$activator/createIfNotExists") || fail "activation request failed (curl exit $?)"
-          case "$status" in
-            200|201) ;;
-            *) fail "activation request returned HTTP $status" ;;
-          esac
+          create_activation() {
+            curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
+              --header 'Content-Type: application/json' --data "$payload" \
+              "$activator/createIfNotExists"
+          }
+          activation=$(create_activation) || activation=$(create_activation) ||
+            fail "activation request failed (curl exit $?)"
 
           active=$(jq -er --arg name "$NAMESPACE" \
-            'select(.name == $name) | .active | select(. == 0 or . == 1)' "$response_file") ||
-            fail "invalid activation response (HTTP $status)"
+            'select(.name == $name) | .active | select(. == 0 or . == 1)' <<< "$activation") ||
+            fail "invalid activation response"
           if [[ "$active" == 0 ]]; then
             echo "$context existing activation record has expired"
             exit 0
           fi
 
           echo "$context activation confirmed; waiting for readiness"
-          deadline=$((SECONDS + 900))
-          while (( (remaining = deadline - SECONDS) > 0 )); do
-            : > "$response_file"
-            if status=$(curl --silent --connect-timeout 5 --max-time "$((remaining < 10 ? remaining : 10))" \
-                --output "$response_file" --write-out '%{http_code}' "$activator/$NAMESPACE/readiness"); then
-              case "$status" in
-                200) echo "$context application is ready"; exit 0 ;;
-                408|429|5??) last_result="HTTP $status $(cat "$response_file")" ;;
-                *) fail "readiness check returned HTTP $status" ;;
-              esac
-            else
-              last_result="curl exit $?"
-            fi
-            remaining=$((deadline - SECONDS))
-            if (( remaining > 0 )); then
-              sleep "$((remaining < 5 ? remaining : 5))"
-            fi
-          done
-          fail "readiness timed out after 900 seconds (last result: $last_result)"
+          status=$(timeout 900s curl --fail --silent --connect-timeout 5 --max-time 10 \
+            --retry 180 --retry-delay 5 --retry-all-errors \
+            --output /dev/null --write-out '%{http_code}' "$activator/$NAMESPACE/readiness") ||
+            fail "readiness check failed (exit $?, HTTP ${status:-unavailable})"
+          [[ "$status" == 200 ]] || fail "readiness check returned HTTP $status"
+          echo "$context application is ready"
 
   deploy_nbc_dev:
     needs:
