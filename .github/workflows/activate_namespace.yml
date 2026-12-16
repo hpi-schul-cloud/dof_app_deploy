@@ -83,7 +83,7 @@ jobs:
                 --output "$response_file" --write-out '%{http_code}' "$activator/$NAMESPACE/readiness"); then
               case "$status" in
                 200) echo "$context application is ready"; exit 0 ;;
-                429|5??) last_result="HTTP $status $(cat "$response_file")" ;;
+                408|429|5??) last_result="HTTP $status $(cat "$response_file")" ;;
                 *) fail "readiness check returned HTTP $status" ;;
               esac
             else
