@@ -201,16 +201,11 @@ jobs:
             exit 1
           }
 
-          legacy_activation() {
-            local request_body
-            request_body=$(jq '.maxWaitTimeInSeconds = 900' <<< "$payload")
-            curl --fail --no-progress-meter --connect-timeout 5 --max-time 900 \
-              --header 'Content-Type: application/json' --data "$request_body" \
-              "$activator/$1" || fail "legacy activation failed (curl exit $?)"
-          }
-
           if [[ "$ACTIVATION_FUNCTION" == extendAndWait ]]; then
-            legacy_activation extendAndWait
+            payload=$(jq '.maxWaitTimeInSeconds = 900' <<< "$payload")
+            curl --fail --no-progress-meter --connect-timeout 5 --max-time 900 \
+              --header 'Content-Type: application/json' --data "$payload" \
+              "$activator/extendAndWait" || fail "activation extension failed (curl exit $?)"
             exit 0
           fi
 
@@ -222,11 +217,6 @@ jobs:
             "$activator/createIfNotExists") || fail "activation request failed (curl exit $?)"
           case "$status" in
             200|201) ;;
-            404)
-              echo "$context using the legacy activation endpoint"
-              legacy_activation createIfNotExistsAndWait
-              exit 0
-              ;;
             *) fail "activation request returned HTTP $status" ;;
           esac
 
