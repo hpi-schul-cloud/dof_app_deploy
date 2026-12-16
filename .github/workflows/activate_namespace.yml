@@ -1,0 +1,97 @@
+name: Activate a development namespace
+
+on:
+  workflow_call:
+    inputs:
+      namespace:
+        type: string
+        required: true
+      cluster:
+        type: string
+        required: true
+      domain:
+        type: string
+        required: true
+      activation-function:
+        type: string
+        required: true
+
+jobs:
+  activate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Activate namespace and wait for readiness
+        env:
+          NAMESPACE: ${{ inputs.namespace }}
+          CLUSTER: ${{ inputs.cluster }}
+          DOMAIN: ${{ inputs.domain }}
+          ACTIVATION_FUNCTION: ${{ inputs.activation-function }}
+        run: |
+          activator="https://activate.$DOMAIN/namespace"
+          context="cluster=$CLUSTER namespace=$NAMESPACE"
+          payload=$(jq -nc --arg name "$NAMESPACE" '{name: $name}')
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+
+          fail() {
+            echo "::error::$context $1"
+            exit 1
+          }
+
+          legacy_activation() {
+            local request_body
+            request_body=$(jq '.maxWaitTimeInSeconds = 900' <<< "$payload")
+            curl --fail --no-progress-meter --connect-timeout 5 --max-time 900 \
+              --header 'Content-Type: application/json' --data "$request_body" \
+              "$activator/$1" || fail "legacy activation failed (curl exit $?)"
+          }
+
+          if [[ "$ACTIVATION_FUNCTION" == extendAndWait ]]; then
+            legacy_activation extendAndWait
+            exit 0
+          fi
+
+          # The create operation is idempotent, including when a successful reply is lost.
+          status=$(curl --silent --show-error --connect-timeout 5 --max-time 10 \
+            --retry 1 --retry-delay 1 --retry-all-errors \
+            --output "$response_file" --write-out '%{http_code}' \
+            --header 'Content-Type: application/json' --data "$payload" \
+            "$activator/createIfNotExists") || fail "activation request failed (curl exit $?)"
+          case "$status" in
+            200|201) ;;
+            404)
+              echo "$context using the legacy activation endpoint"
+              legacy_activation createIfNotExistsAndWait
+              exit 0
+              ;;
+            *) fail "activation request returned HTTP $status" ;;
+          esac
+
+          active=$(jq -er --arg name "$NAMESPACE" \
+            'select(.name == $name) | .active | select(. == 0 or . == 1)' "$response_file") ||
+            fail "invalid activation response (HTTP $status)"
+          if [[ "$active" == 0 ]]; then
+            echo "$context existing activation record has expired"
+            exit 0
+          fi
+
+          echo "$context activation confirmed; waiting for readiness"
+          deadline=$((SECONDS + 900))
+          while (( (remaining = deadline - SECONDS) > 0 )); do
+            : > "$response_file"
+            if status=$(curl --silent --connect-timeout 5 --max-time "$((remaining < 10 ? remaining : 10))" \
+                --output "$response_file" --write-out '%{http_code}' "$activator/$NAMESPACE/readiness"); then
+              case "$status" in
+                200) echo "$context application is ready"; exit 0 ;;
+                429|5??) last_result="HTTP $status $(cat "$response_file")" ;;
+                *) fail "readiness check returned HTTP $status" ;;
+              esac
+            else
+              last_result="curl exit $?"
+            fi
+            remaining=$((deadline - SECONDS))
+            if (( remaining > 0 )); then
+              sleep "$((remaining < 5 ? remaining : 5))"
+            fi
+          done
+          fail "readiness timed out after 900 seconds (last result: $last_result)"
