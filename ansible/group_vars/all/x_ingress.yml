@@ -32,10 +32,6 @@ default_ingress:
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
   password_recovery:
-    path: /password-recovery
-    serviceName: nuxtclient-svc
-    servicePort: "{{ NUXTCLIENT_PORT }}"
-  legacy_password_recovery:
     path: /pwrecovery
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
