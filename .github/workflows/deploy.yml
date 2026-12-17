@@ -151,7 +151,7 @@ jobs:
               pr_labels=$(echo "$pr_data" | jq -c '.labels')
               echo "pr_labels: $pr_labels"
           
-              has_activation_label=$(echo "$pr_labels" | jq '[.[] | select(.name == "auto-extend-activation-time")] | length > 0')
+              has_activation_label=$(jq 'any(.[]; .name == "auto-extend-activation-time")' <<< "$pr_labels")
             else
               echo "PR is not open"
             fi
@@ -161,10 +161,10 @@ jobs:
 
           if [ "$has_activation_label" == "true" ]; then
               echo "has pr, has label, extend activation time"
-              echo "function=extendAndWait" >> "$GITHUB_OUTPUT"
+              echo "function=extend" >> "$GITHUB_OUTPUT"
           else
               echo "may have an pr, but if, there is no label, will create initial ns entry if there isn't one already"
-              echo "function=createIfNotExistsAndWait" >> "$GITHUB_OUTPUT"
+              echo "function=createIfNotExists" >> "$GITHUB_OUTPUT"
           fi
 
   call-activator:
@@ -183,12 +183,59 @@ jobs:
             domain: thueringen.schulcloud-verbund.org
     runs-on: ubuntu-24.04
     steps:
-      - name: call namespace activator
+      - name: Activate namespace and wait for readiness
         env:
-          NS_ACTIVATOR_FUNCTION: ${{ needs.gather-namespace-activation-facts.outputs.activator-function }}
-          NAMESPACE_NAME: ${{ needs.create_branch_identifier.outputs.id_branch }}
+          NAMESPACE: ${{ needs.create_branch_identifier.outputs.id_branch }}
+          CLUSTER: ${{ matrix.tenants.name }}
+          DOMAIN: ${{ matrix.tenants.domain }}
+          ACTIVATION_FUNCTION: ${{ needs.gather-namespace-activation-facts.outputs.activator-function }}
         run: |
-          curl -v -XPOST -H 'Content-Type: application/json' "https://activate.${{ matrix.tenants.domain }}/namespace/$NS_ACTIVATOR_FUNCTION" -d "{\"name\" : \"$NAMESPACE_NAME\", \"maxWaitTimeInSeconds\" : 900}"
+          activator="https://activate.$DOMAIN/namespace"
+          context="cluster=$CLUSTER namespace=$NAMESPACE"
+          payload=$(jq -nc --arg name "$NAMESPACE" '{name: $name}')
+
+          fail() {
+            echo "::error::$context $1"
+            exit 1
+          }
+
+          activation=$(curl --fail --silent --show-error --connect-timeout 5 --max-time 10 \
+            --header 'Content-Type: application/json' --data "$payload" \
+            "$activator/$ACTIVATION_FUNCTION") || fail "activation request failed (curl exit $?)"
+
+          active=$(jq -er --arg name "$NAMESPACE" \
+            'select(.name == $name) | .active | select(. == 0 or . == 1)' <<< "$activation") ||
+            fail "invalid activation response"
+          if [[ "$active" == 0 ]]; then
+            echo "$context existing activation record has expired"
+            exit 0
+          fi
+
+          readiness_budget=900
+          started=$SECONDS
+          echo "$context activation confirmed; waiting for readiness (0s elapsed, ${readiness_budget}s remaining)"
+          (
+            trap 'kill "$timer" 2>/dev/null || true; exit 0' TERM
+            while true; do
+              sleep 30 &
+              timer=$!
+              wait "$timer"
+              elapsed=$((SECONDS - started))
+              remaining=$((readiness_budget - elapsed))
+              (( remaining > 0 )) || break
+              echo "$context waiting for readiness (${elapsed}s elapsed, ${remaining}s remaining)"
+            done
+          ) &
+          progress_pid=$!
+          trap 'kill "$progress_pid" 2>/dev/null || true; wait "$progress_pid" 2>/dev/null || true' EXIT
+
+          status=$(timeout "${readiness_budget}s" curl --fail --silent --connect-timeout 5 --max-time 10 \
+            --retry 180 --retry-delay 5 --retry-all-errors \
+            --output /dev/null --write-out '%{http_code}' "$activator/$NAMESPACE/readiness") ||
+            fail "readiness check failed after $((SECONDS - started))s (exit $?, HTTP ${status:-unavailable})"
+          elapsed=$((SECONDS - started))
+          [[ "$status" == 200 ]] || fail "readiness check returned HTTP $status after ${elapsed}s"
+          echo "$context application is ready after ${elapsed}s"
 
   deploy_nbc_dev:
     needs:
