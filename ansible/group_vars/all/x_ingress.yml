@@ -31,6 +31,10 @@ default_ingress:
     path: /error
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
+  password_recovery:
+    path: /pwrecovery
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
   imprint:
     path: /imprint
     serviceName: nuxtclient-svc
@@ -157,6 +161,7 @@ default_ingress:
     path: /api
     serviceName: default-backend-404-svc
     servicePort: 8080
+  # All /api/v3/ routes are handled by the schulcloud-server ingress; do not add v3 paths here.
   # Do not add new /api/v1 routes to api-svc. This exposes legacy server code
   # publicly and increases security risk; rewrite new or extended APIs in NestJS
   # and expose them through the appropriate API version (for example, v3).
