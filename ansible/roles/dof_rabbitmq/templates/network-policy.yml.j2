@@ -1,0 +1,115 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rabbitmq-network-policy
+  namespace: {{ NAMESPACE }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: rabbitmq-svc
+      app.kubernetes.io/component: rabbitmq
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # RabbitMQ clients in the application namespace.
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  # schulcloud-server API, LDAP/TSP sync and provisioning
+                  - api
+                  - api-admin
+                  - api-worker
+                  - api-migration-systems
+                  - api-ldapsync-cronjob
+                  - api-tsp-sync-cronjob
+                  - api-tsp-sync-init
+                  - schulconnex-group-provisioning
+                  - schulconnex-group-removal
+                  - schulconnex-license-provisioning
+                  - board-collaboration
+                  - board-import-api
+                  - board-import-worker
+                  # h5p-server AMQP consumer
+                  - api-h5p-consumer
+                  # mail-drop AMQP consumer
+                  - maildrop
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: file-storage
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: amqp-file-storage
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: preview-generator
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: webserver
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: scanfile
+      ports:
+        - port: 5672
+          protocol: TCP
+
+    # Erlang peer discovery and distribution between nodes of this cluster.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: rabbitmq-svc
+              app.kubernetes.io/component: rabbitmq
+      ports:
+        - port: 4369
+          protocol: TCP
+        - port: 25672
+          protocol: TCP
+
+    # The RabbitMQ ServiceMonitor uses the dedicated Prometheus listener.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 15692
+          protocol: TCP
+
+    # KEDA RabbitMQ scalers use AMQP (not the management HTTP API).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: scaling
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: keda-operator
+      ports:
+        - port: 5672
+          protocol: TCP
+
+  egress:
+    # DNS, including node-local DNS if used by the cluster.
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+
+    # RabbitMQ >= 4.1 discovers the seed by StatefulSet ordinal/DNS,
+    # so it does not need broad egress to the Kubernetes API.
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: rabbitmq-svc
+              app.kubernetes.io/component: rabbitmq
+      ports:
+        - port: 4369
+          protocol: TCP
+        - port: 25672
+          protocol: TCP
+    # Telepresence egress is handled by telepresence-helper in development.

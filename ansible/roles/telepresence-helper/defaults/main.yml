@@ -3,3 +3,4 @@ telepresence_egress_workloads:
   - board-import-api
   - board-import-worker
   - version-aggregator
+  - rabbitmq-svc

@@ -24,10 +24,21 @@
     tags:
       - prometheus
 
-  - name: Add dof_rabbitmq default allow network policy
+  - name: Apply RabbitMQ network policy
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
-      template: default-allow-networkpolicy.yml.j2
+      template: network-policy.yml.j2
+    tags:
+      - networkPolicy
+
+  - name: Remove transitional RabbitMQ default allow network policy
+    kubernetes.core.k8s:
+      kubeconfig: ~/.kube/config
+      namespace: "{{ NAMESPACE }}"
+      api_version: networking.k8s.io/v1
+      kind: NetworkPolicy
+      name: rabbitmq-default-allow
+      state: absent
     tags:
       - networkPolicy
