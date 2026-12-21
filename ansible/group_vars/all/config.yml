@@ -162,6 +162,11 @@ configuration_all:
     value: "true"
     server: true
     client: true
+  # School material transfer after a school change (Dienststellenwechsel), thr only
+  FEATURE_SCHOOL_MATERIAL_TRANSFER_ENABLED:
+    value: "false"
+    server: true
+    client: false
   # Etherpad
   ETHERPAD__URI:
     value: "http://etherpad-nginx-svc/etherpad/api/1.2.14"
