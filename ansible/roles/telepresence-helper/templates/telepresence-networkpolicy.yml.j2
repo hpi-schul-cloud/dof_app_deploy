@@ -4,13 +4,8 @@ metadata:
   name: telepresence-helper
   namespace: {{ NAMESPACE }}
 spec:
-  # RabbitMQ has a separate, port-restricted Telepresence ingress policy.
-  podSelector:
-    matchExpressions:
-      - key: app.kubernetes.io/component
-        operator: NotIn
-        values:
-          - rabbitmq
+  # Telepresence may intercept any workload in a development namespace.
+  podSelector: {}
   policyTypes:
     - Ingress
   ingress:
@@ -18,24 +13,3 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: ambassador
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: telepresence-rabbitmq-ingress
-  namespace: {{ NAMESPACE }}
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: rabbitmq-svc
-      app.kubernetes.io/component: rabbitmq
-  policyTypes:
-    - Ingress
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ambassador
-      ports:
-        - port: 5672
-          protocol: TCP
