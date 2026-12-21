@@ -33,25 +33,17 @@ spec:
                   - board-collaboration
                   - board-import-api
                   - board-import-worker
+                  # file-storage clients
+                  - file-storage
+                  - amqp-file-storage
+                  - preview-generator
+                  # antivirus_check_service clients
+                  - webserver
+                  - scanfile
                   # h5p-server AMQP consumer
                   - api-h5p-consumer
                   # mail-drop AMQP consumer
                   - maildrop
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: file-storage
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: amqp-file-storage
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: preview-generator
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: webserver
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: scanfile
       ports:
         - port: 5672
           protocol: TCP
