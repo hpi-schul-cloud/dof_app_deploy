@@ -1,3 +1,5 @@
+FEATURE_BOARD_IMPORT_ENABLED: "true"
+
 FEATURE_S3_BUCKET_CORS: "true"
 
 BETTERMARKS_APPS_URL: "https://apps.bettermarks.com"
