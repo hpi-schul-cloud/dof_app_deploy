@@ -184,10 +184,6 @@ default_ingress:
     # Prefix on purpose: bulk consent uses PATCH /api/v1/users/admin/students/:id
     serviceName: api-svc
     servicePort: "{{ PORT_SERVER }}"
-  api_v1_users_admin_teachers:
-    path: /api/v1/users/admin/teachers
-    serviceName: api-svc
-    servicePort: "{{ PORT_SERVER }}"
   api_v1_users_mail_registrationLink:
     path: /api/v1/users/mail/registrationLink
     serviceName: api-svc
