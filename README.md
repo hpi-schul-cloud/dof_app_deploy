@@ -78,21 +78,11 @@ there are currently two kinds of workload policies:
 
 ### telepresence
 
-telepresence is available only on the dev stage and requires communication with the traffic manager in the `ambassador` namespace. one policy allows ingress from the `ambassador` namespace to all application pods except RabbitMQ. a separate RabbitMQ policy grants ingress from `ambassador` only on TCP port `5672`.
+telepresence is available only on the dev stage and requires communication with the traffic manager in the `ambassador` namespace. one policy selects all pods in the application namespace and allows ingress from the `ambassador` namespace.
 
 workloads without an egress policy already have unrestricted egress and need no additional rule. workloads with restrictive egress policies are maintained in `telepresence_egress_workloads`. an additional policy is generated for each entry to allow egress to the `ambassador` namespace on TCP port `8081`.
 
-the broad ingress selector is intentional for other workloads because they may be intercepted with telepresence. RabbitMQ is excluded to preserve its port restrictions. egress must not select all pods because doing so would make every pod egress-isolated. when a workload gains a restrictive egress policy, it must also be added to `telepresence_egress_workloads`. on a cluster without an `ambassador` namespace, the namespace selectors match nothing and grant no traffic.
-
-### rabbitmq management
-
-the RabbitMQ management UI and HTTP API listen on pod loopback only. use Kubernetes port forwarding (requires the relevant RBAC permissions), for example:
-
-```bash
-kubectl -n <namespace> port-forward svc/rabbitmq-svc 15672:15672
-```
-
-open http://localhost:15672. no ingress route or network policy grants access to the management port; Telepresence is limited to AMQP.
+selecting all pods for ingress is intentional because every workload may be intercepted with telepresence. egress must not select all pods because doing so would make every pod egress-isolated. when a workload gains a restrictive egress policy, it must also be added to `telepresence_egress_workloads`. on a cluster without an `ambassador` namespace, the namespace selectors match nothing and grant no traffic.
 
 ## how does a branch name get converted into a namespace
 To convert a branch name to a Kubernetes namespace by stripping paths, converting to lowercase, and replacing underscores and dots with hyphens. It ensures the namespace is compliant with Kubernetes naming conventions.
