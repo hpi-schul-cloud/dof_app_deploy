@@ -1,6 +1,28 @@
 ---
 
-  - name: Add Telepresence ingress network policy
+  - name: Remove existing Telepresence ingress policy before recreation
+    kubernetes.core.k8s:
+      kubeconfig: ~/.kube/config
+      api_version: networking.k8s.io/v1
+      kind: NetworkPolicy
+      name: telepresence-helper
+      namespace: "{{ NAMESPACE }}"
+      state: absent
+    tags:
+      - networkPolicy
+
+  - name: Remove legacy RabbitMQ-specific Telepresence ingress policy
+    kubernetes.core.k8s:
+      kubeconfig: ~/.kube/config
+      api_version: networking.k8s.io/v1
+      kind: NetworkPolicy
+      name: telepresence-rabbitmq-ingress
+      namespace: "{{ NAMESPACE }}"
+      state: absent
+    tags:
+      - networkPolicy
+
+  - name: Apply Telepresence ingress network policy
     kubernetes.core.k8s:
       kubeconfig: ~/.kube/config
       namespace: "{{ NAMESPACE }}"
