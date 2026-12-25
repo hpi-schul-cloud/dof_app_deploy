@@ -36,6 +36,13 @@ COLLABORA_OFFICE_DOMAIN_PREFIX: "cool."
 COLLABORA_OFFICE_DOMAIN: "{{ COLLABORA_OFFICE_DOMAIN_PREFIX }}{{ DOMAIN }}"
 COLLABORA_OFFICE_URL: "https://{{ COLLABORA_OFFICE_DOMAIN }}"
 
+# Board collaboration (socket.io) host. Empty prefix = served on DOMAIN (default).
+# Set e.g. "board-collaboration." (or "board-collaboration-" on dev) in host_vars to serve it on its own host
+# (needs DNS, certificate and WAF setup). The client authenticates there with a one-time ticket, not with the jwt cookie.
+BOARD_COLLABORATION_DOMAIN_PREFIX: ""
+BOARD_COLLABORATION_DOMAIN: "{{ BOARD_COLLABORATION_DOMAIN_PREFIX }}{{ DOMAIN }}"
+BOARD_COLLABORATION_URI: "wss://{{ BOARD_COLLABORATION_DOMAIN }}"
+
 API_HOST: "http://api-svc:3030/api"
 
 # this is not a good place, belongs to the s3 secret, not because it's a secret, but it's easier to maintain there

@@ -84,6 +84,32 @@ workloads without an egress policy already have unrestricted egress and need no 
 
 selecting all pods for ingress is intentional because every workload may be intercepted with telepresence. egress must not select all pods because doing so would make every pod egress-isolated. when a workload gains a restrictive egress policy, it must also be added to `telepresence_egress_workloads`. on a cluster without an `ambassador` namespace, the namespace selectors match nothing and grant no traffic.
 
+## board collaboration on a separate host
+
+by default the board collaboration websocket (`/board-collaboration`) is served on `DOMAIN`. to serve it on its own host (e.g. for separate web application firewall rules), set in the `host_vars` of the instance:
+
+```yaml
+BOARD_COLLABORATION_DOMAIN_PREFIX: "board-collaboration."
+```
+
+this derives the following variables (`group_vars/all/instance_config_all.yml`):
+
+| variable | default | with prefix |
+| --- | --- | --- |
+| `BOARD_COLLABORATION_DOMAIN` | `DOMAIN` | `board-collaboration.DOMAIN` |
+| `BOARD_COLLABORATION_URI` (used by nuxt-client) | `wss://DOMAIN` | `wss://board-collaboration.DOMAIN` |
+
+the ingress (schulcloud-server) serves `/board-collaboration` on `DOMAIN` and on `BOARD_COLLABORATION_DOMAIN`, the content security policy of nuxt-client allows connections to `BOARD_COLLABORATION_DOMAIN`.
+
+authentication does not depend on the host: nuxt-client fetches a single-use ticket (valid 30 seconds) from the api (`POST /api/v3/board-collaboration-tickets`) and sends it when (re)connecting the socket. the `jwt` cookie stays host-only on `DOMAIN`. the socket still only accepts the origin `HOST`.
+
+prerequisites before enabling it:
+
+- a DNS record and a TLS certificate for the host, and the WAF rules (external infrastructure). with `CLUSTER_ISSUER` the certificate is requested by cert-manager.
+- dev namespaces (`DOMAIN` = `<branch>.<stage domain>`) are not affected by default, because the prefix is empty. to test it on dev, use a `-` prefix like `COLLABORA_OFFICE_DOMAIN_PREFIX: "cool-"` (e.g. `board-collaboration-`), which is covered by the wildcard DNS entry and certificate of the stage domain. a `.` prefix would create a second sub-domain level that they probably don't cover.
+
+the ingress keeps serving `/board-collaboration` on `DOMAIN` as well, so the change can be rolled back by removing the prefix.
+
 ## how does a branch name get converted into a namespace
 To convert a branch name to a Kubernetes namespace by stripping paths, converting to lowercase, and replacing underscores and dots with hyphens. It ensures the namespace is compliant with Kubernetes naming conventions.
 
