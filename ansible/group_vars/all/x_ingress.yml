@@ -107,6 +107,10 @@ default_ingress:
     path: /dashboard
     serviceName: nuxtclient-svc
     servicePort: "{{ NUXTCLIENT_PORT }}"
+  help:
+    path: /help
+    serviceName: nuxtclient-svc
+    servicePort: "{{ NUXTCLIENT_PORT }}"
   rooms:
     path: /rooms
     serviceName: nuxtclient-svc
